@@ -1,0 +1,267 @@
+{% extends 'system/base.html' %}
+
+{% block page_title %}{{ action }} Patient Record{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h4 class="mb-4">
+        <i class="fas fa-{% if action == 'Create' %}plus-circle{% else %}edit{% endif %}"></i> 
+        {{ action }} Patient Record
+    </h4>
+    
+    <form method="POST">
+        {% csrf_token %}
+        
+        <!-- Demographic Characteristics -->
+        <div class="form-section">
+            <h4><i class="fas fa-users"></i> Demographic Characteristics</h4>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.place_of_residence.id_for_label }}" class="form-label fw-bold">Place of residence</label>
+                    {{ form.place_of_residence }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="{{ form.number_of_household_members.id_for_label }}" class="form-label fw-bold">Household members</label>
+                    {{ form.number_of_household_members }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="{{ form.number_of_siblings.id_for_label }}" class="form-label fw-bold">Number of siblings</label>
+                    {{ form.number_of_siblings }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.social_economic_status.id_for_label }}" class="form-label fw-bold">Social Economic status</label>
+                    {{ form.social_economic_status }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.religion.id_for_label }}" class="form-label fw-bold">Religion</label>
+                    {{ form.religion }}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Patient Information -->
+        <div class="form-section">
+            <h4><i class="fas fa-user"></i> Patient Information</h4>
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label for="{{ form.age.id_for_label }}" class="form-label fw-bold">Age</label>
+                    {{ form.age }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="{{ form.age_unit.id_for_label }}" class="form-label fw-bold">Age unit</label>
+                    {{ form.age_unit }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="{{ form.sex.id_for_label }}" class="form-label fw-bold">Sex</label>
+                    {{ form.sex }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="{{ form.weight_on_admission.id_for_label }}" class="form-label fw-bold">Weight on admission (kg)</label>
+                    {{ form.weight_on_admission }}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Parents' Information -->
+        <div class="form-section">
+            <h4><i class="fas fa-parent"></i> Parents' Information</h4>
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label for="{{ form.mother_age.id_for_label }}" class="form-label fw-bold">Mother's age</label>
+                    {{ form.mother_age }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="{{ form.father_age.id_for_label }}" class="form-label fw-bold">Father's age</label>
+                    {{ form.father_age }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="{{ form.mother_occupation.id_for_label }}" class="form-label fw-bold">Mother's occupation</label>
+                    {{ form.mother_occupation }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="{{ form.father_occupation.id_for_label }}" class="form-label fw-bold">Father's occupation</label>
+                    {{ form.father_occupation }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="{{ form.mother_tribe.id_for_label }}" class="form-label fw-bold">Mother's tribe</label>
+                    {{ form.mother_tribe }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="{{ form.father_tribe.id_for_label }}" class="form-label fw-bold">Father's tribe</label>
+                    {{ form.father_tribe }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="{{ form.mother_education_level.id_for_label }}" class="form-label fw-bold">Mother's education</label>
+                    {{ form.mother_education_level }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="{{ form.father_education_level.id_for_label }}" class="form-label fw-bold">Father's education</label>
+                    {{ form.father_education_level }}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Presented Complaints or Symptoms -->
+        <div class="form-section">
+            <h4><i class="fas fa-notes-medical"></i> Presented Complaints or Symptoms</h4>
+            <div class="checkbox-group">
+                <div class="form-check">
+                    {{ form.fever }}
+                    <label class="form-check-label" for="{{ form.fever.id_for_label }}">Fever/high temperature</label>
+                </div>
+                <div class="form-check">
+                    {{ form.repeated_convulsion }}
+                    <label class="form-check-label" for="{{ form.repeated_convulsion.id_for_label }}">Repeated convulsion</label>
+                </div>
+                <div class="form-check">
+                    {{ form.coma }}
+                    <label class="form-check-label" for="{{ form.coma.id_for_label }}">Coma/loss of consciousness</label>
+                </div>
+                <div class="form-check">
+                    {{ form.vomiting }}
+                    <label class="form-check-label" for="{{ form.vomiting.id_for_label }}">Vomiting</label>
+                </div>
+                <div class="form-check">
+                    {{ form.diarrhea }}
+                    <label class="form-check-label" for="{{ form.diarrhea.id_for_label }}">Diarrhea</label>
+                </div>
+                <div class="form-check">
+                    {{ form.headache }}
+                    <label class="form-check-label" for="{{ form.headache.id_for_label }}">Headache</label>
+                </div>
+                <div class="form-check">
+                    {{ form.loss_of_appetite }}
+                    <label class="form-check-label" for="{{ form.loss_of_appetite.id_for_label }}">Loss of appetite</label>
+                </div>
+            </div>
+            <div class="mt-3">
+                <label for="{{ form.other_symptoms.id_for_label }}" class="form-label fw-bold">Other symptoms</label>
+                {{ form.other_symptoms }}
+            </div>
+        </div>
+        
+        <!-- Dates -->
+        <div class="form-section">
+            <h4><i class="fas fa-calendar-alt"></i> Important Dates</h4>
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label for="{{ form.date_of_onset.id_for_label }}" class="form-label fw-bold">Date of onset of symptoms</label>
+                    {{ form.date_of_onset }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="{{ form.date_arrived_hospital.id_for_label }}" class="form-label fw-bold">Date arrived at hospital</label>
+                    {{ form.date_arrived_hospital }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="{{ form.date_tested_for_malaria.id_for_label }}" class="form-label fw-bold">Date tested for malaria</label>
+                    {{ form.date_tested_for_malaria }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="{{ form.date_discharged.id_for_label }}" class="form-label fw-bold">Date discharged</label>
+                    {{ form.date_discharged }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="{{ form.lag_days.id_for_label }}" class="form-label fw-bold">Lag Days</label>
+                    {{ form.lag_days }}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Health Seeking & Immunization -->
+        <div class="form-section">
+            <h4><i class="fas fa-shield-alt"></i> Health Seeking & Immunization</h4>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.reason_for_seeking.id_for_label }}" class="form-label fw-bold">Reason for seeking Health</label>
+                    {{ form.reason_for_seeking }}
+                    <small class="text-muted">Was the patient referred or not?</small>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.immunization_status.id_for_label }}" class="form-label fw-bold">Immunization Status</label>
+                    {{ form.immunization_status }}
+                    <small class="text-muted">Is the patient immunized or not?</small>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Comorbidities -->
+        <div class="form-section">
+            <h4><i class="fas fa-heartbeat"></i> Comorbidities</h4>
+            <div class="checkbox-group">
+                <div class="form-check">
+                    {{ form.severe_anaemia }}
+                    <label class="form-check-label" for="{{ form.severe_anaemia.id_for_label }}">Severe anaemia</label>
+                </div>
+                <div class="form-check">
+                    {{ form.cerebral_malaria }}
+                    <label class="form-check-label" for="{{ form.cerebral_malaria.id_for_label }}">Cerebral malaria</label>
+                </div>
+                <div class="form-check">
+                    {{ form.respiratory_distress }}
+                    <label class="form-check-label" for="{{ form.respiratory_distress.id_for_label }}">Respiratory distress</label>
+                </div>
+                <div class="form-check">
+                    {{ form.bacterial_infections }}
+                    <label class="form-check-label" for="{{ form.bacterial_infections.id_for_label }}">Bacterial infections/sepsis</label>
+                </div>
+                <div class="form-check">
+                    {{ form.coma_comorbidity }}
+                    <label class="form-check-label" for="{{ form.coma_comorbidity.id_for_label }}">Coma/loss of consciousness</label>
+                </div>
+                <div class="form-check">
+                    {{ form.pneumonia }}
+                    <label class="form-check-label" for="{{ form.pneumonia.id_for_label }}">Pneumonia</label>
+                </div>
+                <div class="form-check">
+                    {{ form.severe_acute_malnutrition }}
+                    <label class="form-check-label" for="{{ form.severe_acute_malnutrition.id_for_label }}">Severe acute malnutrition</label>
+                </div>
+                <div class="form-check">
+                    {{ form.haemoglobinuria }}
+                    <label class="form-check-label" for="{{ form.haemoglobinuria.id_for_label }}">Haemoglobinuria</label>
+                </div>
+                <div class="form-check">
+                    {{ form.gastroenteritis }}
+                    <label class="form-check-label" for="{{ form.gastroenteritis.id_for_label }}">Gastroenteritis</label>
+                </div>
+                <div class="form-check">
+                    {{ form.pallor }}
+                    <label class="form-check-label" for="{{ form.pallor.id_for_label }}">Pallor/severely pale</label>
+                </div>
+                <div class="form-check">
+                    {{ form.hypoglycaemia }}
+                    <label class="form-check-label" for="{{ form.hypoglycaemia.id_for_label }}">Hypoglycaemia</label>
+                </div>
+                <div class="form-check">
+                    {{ form.cerebral_meningitis }}
+                    <label class="form-check-label" for="{{ form.cerebral_meningitis.id_for_label }}">Cerebral meningitis</label>
+                </div>
+            </div>
+            <div class="mt-3">
+                <label for="{{ form.other_comorbidities.id_for_label }}" class="form-label fw-bold">Other comorbidities</label>
+                {{ form.other_comorbidities }}
+            </div>
+        </div>
+        
+        <!-- Outcome -->
+        <div class="form-section">
+            <h4><i class="fas fa-check-circle"></i> Outcome</h4>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.outcome.id_for_label }}" class="form-label fw-bold">Patient Outcome</label>
+                    {{ form.outcome }}
+                </div>
+            </div>
+        </div>
+        
+        <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+            <a href="{% url 'system:patient_list' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Cancel
+            </a>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> {{ action }} Record
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

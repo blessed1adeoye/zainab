@@ -1,0 +1,489 @@
+{% extends 'system/base.html' %}
+
+{% block page_title %}Patient Record #{{ patient.id }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+        <div>
+            <h4 class="fw-bold mb-1">
+                <i class="fas fa-user-circle text-primary"></i>
+                Patient Record #{{ patient.id }}
+            </h4>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                <span class="badge-outcome {{ patient.outcome }}">
+                    <i class="fas {% if patient.outcome == 'alive' %}fa-heart{% else %}fa-skull{% endif %} me-1"></i>
+                    {{ patient.get_outcome_display }}
+                </span>
+                <span class="badge {% if patient.immunization_status == 'immunized' %}bg-success{% else %}bg-warning{% endif %}">
+                    <i class="fas {% if patient.immunization_status == 'immunized' %}fa-check-circle{% else %}fa-exclamation-circle{% endif %} me-1"></i>
+                    {{ patient.get_immunization_status_display }}
+                </span>
+                <span class="badge {% if patient.reason_for_seeking == 'referred' %}bg-info{% else %}bg-secondary{% endif %}">
+                    <i class="fas fa-ambulance me-1"></i>
+                    {{ patient.get_reason_for_seeking_display }}
+                </span>
+            </div>
+        </div>
+        <div class="d-flex gap-2 no-print">
+            <a href="{% url 'system:patient_update' patient.id %}" class="btn btn-warning">
+                <i class="fas fa-edit"></i> Edit
+            </a>
+            <a href="{% url 'system:patient_list' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+            <button onclick="window.print()" class="btn btn-info">
+                <i class="fas fa-print"></i> Print
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Demographic Characteristics -->
+    <div class="col-md-6">
+        <div class="detail-section">
+            <h5><i class="fas fa-users text-primary"></i> Demographic Characteristics</h5>
+            <table class="table table-borderless mb-0">
+                <tr>
+                    <th class="text-muted" style="width: 40%;">Place of residence</th>
+                    <td><strong>{{ patient.place_of_residence }}</strong></td>
+                </tr>
+                <tr>
+                    <th class="text-muted">Household members</th>
+                    <td><strong>{{ patient.number_of_household_members }}</strong></td>
+                </tr>
+                <tr>
+                    <th class="text-muted">Number of siblings</th>
+                    <td><strong>{{ patient.number_of_siblings }}</strong></td>
+                </tr>
+                <tr>
+                    <th class="text-muted">Social Economic status</th>
+                    <td>
+                        <span class="badge {% if patient.social_economic_status == 'high' %}bg-success{% elif patient.social_economic_status == 'middle' %}bg-warning{% else %}bg-danger{% endif %}">
+                            {{ patient.get_social_economic_status_display }}
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <th class="text-muted">Religion</th>
+                    <td><strong>{{ patient.get_religion_display }}</strong></td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Patient Information -->
+    <div class="col-md-6">
+        <div class="detail-section">
+            <h5><i class="fas fa-user text-primary"></i> Patient Information</h5>
+            <table class="table table-borderless mb-0">
+                <tr>
+                    <th class="text-muted" style="width: 40%;">Age</th>
+                    <td><strong>{{ patient.age }} {{ patient.age_unit }}</strong></td>
+                </tr>
+                <tr>
+                    <th class="text-muted">Sex</th>
+                    <td>
+                        <span class="badge {% if patient.sex == 'male' %}bg-primary{% else %}" style="background: #ec4899;{% endif %}">
+                            {{ patient.get_sex_display }}
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <th class="text-muted">Weight on admission</th>
+                    <td><strong>{{ patient.weight_on_admission }} kg</strong></td>
+                </tr>
+                <tr>
+                    <th class="text-muted">Delay in seeking care</th>
+                    <td>
+                        {% if delay_days %}
+                            <span class="badge {% if delay_days > 3 %}bg-danger{% else %}bg-success{% endif %}">
+                                <i class="fas fa-clock me-1"></i>
+                                {{ delay_days }} days
+                            </span>
+                        {% else %}
+                            <span class="text-muted">Not available</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Parents' Information - Mother -->
+    <div class="col-md-6">
+        <div class="detail-section">
+            <h5><i class="fas fa-female text-pink"></i> Mother's Information</h5>
+            <table class="table table-borderless mb-0">
+                <tr>
+                    <th class="text-muted" style="width: 40%;">Age</th>
+                    <td><strong>{{ patient.mother_age }} years</strong></td>
+                </tr>
+                <tr>
+                    <th class="text-muted">Occupation</th>
+                    <td><strong>{{ patient.mother_occupation }}</strong></td>
+                </tr>
+                <tr>
+                    <th class="text-muted">Tribe</th>
+                    <td><strong>{{ patient.mother_tribe }}</strong></td>
+                </tr>
+                <tr>
+                    <th class="text-muted">Education level</th>
+                    <td>
+                        <span class="badge bg-info">
+                            {{ patient.get_mother_education_level_display }}
+                        </span>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Parents' Information - Father -->
+    <div class="col-md-6">
+        <div class="detail-section">
+            <h5><i class="fas fa-male text-primary"></i> Father's Information</h5>
+            <table class="table table-borderless mb-0">
+                <tr>
+                    <th class="text-muted" style="width: 40%;">Age</th>
+                    <td><strong>{{ patient.father_age }} years</strong></td>
+                </tr>
+                <tr>
+                    <th class="text-muted">Occupation</th>
+                    <td><strong>{{ patient.father_occupation }}</strong></td>
+                </tr>
+                <tr>
+                    <th class="text-muted">Tribe</th>
+                    <td><strong>{{ patient.father_tribe }}</strong></td>
+                </tr>
+                <tr>
+                    <th class="text-muted">Education level</th>
+                    <td>
+                        <span class="badge bg-info">
+                            {{ patient.get_father_education_level_display }}
+                        </span>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Presented Symptoms -->
+    <div class="col-md-6">
+        <div class="detail-section">
+            <h5><i class="fas fa-notes-medical text-primary"></i> Presented Symptoms</h5>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                {% for symptom in patient.get_symptoms_list %}
+                    <span class="symptom-tag">
+                        <i class="fas fa-check-circle me-1" style="font-size: 0.7rem;"></i>
+                        {{ symptom }}
+                    </span>
+                {% empty %}
+                    <span class="text-muted">No symptoms recorded</span>
+                {% endfor %}
+            </div>
+            {% if patient.other_symptoms %}
+                <div class="mt-2 p-2 bg-light rounded">
+                    <strong class="text-muted">Other symptoms:</strong>
+                    <span>{{ patient.other_symptoms }}</span>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Comorbidities -->
+    <div class="col-md-6">
+        <div class="detail-section">
+            <h5><i class="fas fa-heartbeat text-danger"></i> Comorbidities</h5>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                {% for comorbidity in patient.get_comorbidities_list %}
+                    <span class="comorbidity-tag">
+                        <i class="fas fa-exclamation-triangle me-1" style="font-size: 0.7rem;"></i>
+                        {{ comorbidity }}
+                    </span>
+                {% empty %}
+                    <span class="text-muted">No comorbidities recorded</span>
+                {% endfor %}
+            </div>
+            {% if patient.other_comorbidities %}
+                <div class="mt-2 p-2 bg-light rounded">
+                    <strong class="text-muted">Other comorbidities:</strong>
+                    <span>{{ patient.other_comorbidities }}</span>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Important Dates -->
+    <div class="col-md-12">
+        <div class="detail-section">
+            <h5><i class="fas fa-calendar-alt text-primary"></i> Important Dates</h5>
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <div class="p-3 bg-light rounded">
+                        <div class="text-muted small">Onset of symptoms</div>
+                        <div class="fw-bold">{{ patient.date_of_onset|date:"M d, Y" }}</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="p-3 bg-light rounded">
+                        <div class="text-muted small">Arrived at hospital</div>
+                        <div class="fw-bold">{{ patient.date_arrived_hospital|date:"M d, Y" }}</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="p-3 bg-light rounded">
+                        <div class="text-muted small">Tested for malaria</div>
+                        <div class="fw-bold">
+                            {% if patient.date_tested_for_malaria %}
+                                {{ patient.date_tested_for_malaria|date:"M d, Y" }}
+                            {% else %}
+                                <span class="text-muted">Not tested</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="p-3 bg-light rounded">
+                        <div class="text-muted small">Date discharged</div>
+                        <div class="fw-bold">
+                            {% if patient.date_discharged %}
+                                {{ patient.date_discharged|date:"M d, Y" }}
+                            {% else %}
+                                <span class="text-muted">Not discharged</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Health Seeking & Immunization -->
+    <div class="col-md-12">
+        <div class="detail-section">
+            <h5><i class="fas fa-shield-alt text-primary"></i> Health Seeking & Immunization</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="p-3 bg-light rounded">
+                        <div class="text-muted small">Reason for seeking Health</div>
+                        <div class="fw-bold">
+                            <span class="badge {% if patient.reason_for_seeking == 'referred' %}bg-info{% else %}bg-secondary{% endif %}" style="font-size: 1rem; padding: 6px 15px;">
+                                <i class="fas {% if patient.reason_for_seeking == 'referred' %}fa-ambulance{% else %}fa-walking{% endif %} me-1"></i>
+                                {{ patient.get_reason_for_seeking_display }}
+                            </span>
+                            <span class="text-muted ms-2">
+                                {% if patient.reason_for_seeking == 'referred' %}
+                                    <i class="fas fa-info-circle"></i> Patient was referred
+                                {% else %}
+                                    <i class="fas fa-info-circle"></i> Self-referred
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-3 bg-light rounded">
+                        <div class="text-muted small">Immunization Status</div>
+                        <div class="fw-bold">
+                            <span class="badge {% if patient.immunization_status == 'immunized' %}bg-success{% else %}bg-warning{% endif %}" style="font-size: 1rem; padding: 6px 15px;">
+                                <i class="fas {% if patient.immunization_status == 'immunized' %}fa-check-circle{% else %}fa-exclamation-triangle{% endif %} me-1"></i>
+                                {{ patient.get_immunization_status_display }}
+                            </span>
+                            <span class="text-muted ms-2">
+                                {% if patient.immunization_status == 'immunized' %}
+                                    <i class="fas fa-check-circle text-success"></i> Up to date
+                                {% else %}
+                                    <i class="fas fa-exclamation-circle text-warning"></i> Not immunized
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Metadata -->
+    <div class="col-md-12">
+        <div class="detail-section" style="background: #f9fafb;">
+            <h5><i class="fas fa-clock text-muted"></i> Record Metadata</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="p-2">
+                        <span class="text-muted">Created at:</span>
+                        <span class="fw-bold">{{ patient.created_at|date:"F d, Y H:i:s" }}</span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-2">
+                        <span class="text-muted">Last updated:</span>
+                        <span class="fw-bold">{{ patient.updated_at|date:"F d, Y H:i:s" }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Action Buttons -->
+<div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+    <div>
+        <a href="{% url 'system:patient_list' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to List
+        </a>
+    </div>
+    <div class="d-flex gap-2 no-print">
+        <a href="{% url 'system:patient_update' patient.id %}" class="btn btn-warning">
+            <i class="fas fa-edit"></i> Edit Record
+        </a>
+        <a href="{% url 'system:patient_delete' patient.id %}" class="btn btn-danger">
+            <i class="fas fa-trash"></i> Delete Record
+        </a>
+    </div>
+</div>
+
+<style>
+    .detail-section {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        height: 100%;
+        border: 1px solid #f3f4f6;
+        transition: all 0.2s;
+    }
+    
+    .detail-section:hover {
+        border-color: #e5e7eb;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    
+    .detail-section h5 {
+        color: #1f2937;
+        font-weight: 600;
+        font-size: 1rem;
+        border-bottom: 2px solid #f3f4f6;
+        padding-bottom: 12px;
+        margin-bottom: 16px;
+    }
+    
+    .detail-section h5 i {
+        margin-right: 8px;
+    }
+    
+    .detail-section .table {
+        font-size: 0.95rem;
+    }
+    
+    .detail-section .table tr {
+        border-bottom: 1px solid #f9fafb;
+    }
+    
+    .detail-section .table tr:last-child {
+        border-bottom: none;
+    }
+    
+    .detail-section .table th {
+        font-weight: 500;
+        padding: 8px 0;
+        color: #6b7280;
+    }
+    
+    .detail-section .table td {
+        padding: 8px 0;
+        color: #1f2937;
+    }
+    
+    .symptom-tag {
+        display: inline-flex;
+        align-items: center;
+        background: #e0e7ff;
+        color: #4f46e5;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        gap: 4px;
+    }
+    
+    .comorbidity-tag {
+        display: inline-flex;
+        align-items: center;
+        background: #fef3c7;
+        color: #d97706;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        gap: 4px;
+    }
+    
+    .badge-outcome {
+        padding: 6px 16px;
+        border-radius: 25px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    .badge-outcome.alive {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    
+    .badge-outcome.death {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+    
+    .text-pink {
+        color: #ec4899;
+    }
+    
+    @media (max-width: 768px) {
+        .detail-section {
+            padding: 15px;
+        }
+        .detail-section .table {
+            font-size: 0.85rem;
+        }
+        .symptom-tag, .comorbidity-tag {
+            font-size: 0.75rem;
+            padding: 3px 10px;
+        }
+        .badge-outcome {
+            font-size: 0.75rem;
+            padding: 4px 12px;
+        }
+    }
+    
+    @media print {
+        .no-print {
+            display: none !important;
+        }
+        .detail-section {
+            box-shadow: none !important;
+            border: 1px solid #ddd !important;
+            break-inside: avoid;
+        }
+        .badge-outcome {
+            border: 1px solid #000 !important;
+        }
+        .detail-section:hover {
+            box-shadow: none !important;
+        }
+    }
+</style>
+
+<!-- JavaScript for print -->
+<script>
+    // Add print button functionality
+    document.querySelector('button[onclick="window.print()"]')?.addEventListener('click', function() {
+        window.print();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,345 @@
+{% extends 'system/base.html' %}
+
+{% block page_title %}Patient Records{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h5 class="fw-bold mb-0">
+        <i class="fas fa-list"></i> All Patient Records
+        <span class="badge bg-primary ms-2">{{ page_obj.paginator.count }}</span>
+    </h5>
+    <div>
+        <a href="{% url 'system:patient_create' %}" class="btn btn-success">
+            <i class="fas fa-plus"></i> New Record
+        </a>
+    </div>
+</div>
+
+<div class="table-container">
+    {% if page_obj %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Sex</th>
+                        <th>Age</th>
+                        <th>Residence</th>
+                        <th>Immunization</th>
+                        <th>Referred</th>
+                        <th>Outcome</th>
+                        <th>Delay (days)</th>
+                        <th>Created</th>
+                        <th class="no-print text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for patient in page_obj %}
+                    <tr>
+                        <td><span class="fw-bold">#{{ patient.id }}</span></td>
+                        <td>
+                            <span class="badge {% if patient.sex == 'male' %}bg-primary{% else %}bg-pink{% endif %}" style="background: {% if patient.sex == 'male' %}#4f46e5{% else %}#ec4899{% endif %};">
+                                {{ patient.get_sex_display }}
+                            </span>
+                        </td>
+                        <td>{{ patient.age }} {{ patient.age_unit }}</td>
+                        <td>{{ patient.place_of_residence|truncatechars:25 }}</td>
+                        <td>
+                            <span class="badge {% if patient.immunization_status == 'immunized' %}bg-success{% else %}bg-warning{% endif %}">
+                                <i class="fas {% if patient.immunization_status == 'immunized' %}fa-check-circle{% else %}fa-exclamation-circle{% endif %} me-1"></i>
+                                {{ patient.get_immunization_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge {% if patient.reason_for_seeking == 'referred' %}bg-info{% else %}bg-secondary{% endif %}">
+                                {{ patient.get_reason_for_seeking_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge-outcome {{ patient.outcome }}">
+                                <i class="fas {% if patient.outcome == 'alive' %}fa-heart{% else %}fa-skull{% endif %} me-1"></i>
+                                {{ patient.get_outcome_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if patient.get_delay_days %}
+                                <span class="badge {% if patient.get_delay_days > 3 %}bg-danger{% else %}bg-success{% endif %}">
+                                    {{ patient.get_delay_days }} days
+                                </span>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ patient.created_at|date:"Y-m-d" }}</td>
+                        <td class="no-print text-center">
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'system:patient_detail' patient.id %}" class="btn btn-info" title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{% url 'system:patient_update' patient.id %}" class="btn btn-warning" title="Edit Record">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'system:patient_delete' patient.id %}" class="btn btn-danger" title="Delete Record">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <nav aria-label="Page navigation" class="mt-3">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                    </li>
+                {% endif %}
+                
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}">{{ num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <div class="text-muted small">
+                Showing {{ page_obj.start_index }} - {{ page_obj.end_index }} of {{ page_obj.paginator.count }} records
+            </div>
+            <div class="text-muted small">
+                <i class="fas fa-calendar-alt me-1"></i> 
+                {% if page_obj %}
+                    Latest record: {{ page_obj.0.created_at|date:"Y-m-d H:i" }}
+                {% endif %}
+            </div>
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-inbox" style="font-size: 4rem; color: #d1d5db;"></i>
+            <h5 class="mt-3 text-muted">No patient records found</h5>
+            <p class="text-muted">Start by creating your first patient record.</p>
+            <a href="{% url 'system:patient_create' %}" class="btn btn-primary mt-2">
+                <i class="fas fa-plus"></i> Create First Record
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Export/Filter Options -->
+<div class="row mt-4 g-3">
+    <div class="col-md-6">
+        <div class="stat-card">
+            <h6 class="fw-bold mb-3"><i class="fas fa-filter me-2"></i> Quick Filters</h6>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="?outcome=alive" class="btn btn-sm btn-outline-success">
+                    <i class="fas fa-heart"></i> Alive
+                </a>
+                <a href="?outcome=death" class="btn btn-sm btn-outline-danger">
+                    <i class="fas fa-skull"></i> Death
+                </a>
+                <a href="?immunization=immunized" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-check-circle"></i> Immunized
+                </a>
+                <a href="?immunization=not_immunized" class="btn btn-sm btn-outline-warning">
+                    <i class="fas fa-exclamation-circle"></i> Not Immunized
+                </a>
+                <a href="{% url 'system:patient_list' %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="fas fa-times"></i> Clear
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="stat-card">
+            <h6 class="fw-bold mb-3"><i class="fas fa-chart-bar me-2"></i> Summary</h6>
+            <div class="row text-center">
+                <div class="col-4">
+                    <div class="fw-bold text-primary">{{ page_obj.paginator.count }}</div>
+                    <small class="text-muted">Total</small>
+                </div>
+                <div class="col-4">
+                    <div class="fw-bold text-success">
+                        {{ page_obj|length }}
+                    </div>
+                    <small class="text-muted">Current Page</small>
+                </div>
+                <div class="col-4">
+                    <div class="fw-bold text-info">
+                        {{ page_obj.paginator.num_pages }}
+                    </div>
+                    <small class="text-muted">Pages</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .table-container {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    
+    .table-container .table {
+        margin-bottom: 0;
+    }
+    
+    .table-container .table thead th {
+        background: #f9fafb;
+        border-bottom: 2px solid #e5e7eb;
+        color: #6b7280;
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 12px 15px;
+        white-space: nowrap;
+    }
+    
+    .table-container .table tbody td {
+        padding: 12px 15px;
+        vertical-align: middle;
+        border-bottom: 1px solid #f3f4f6;
+        font-size: 0.9rem;
+    }
+    
+    .table-container .table tbody tr:hover {
+        background: #f9fafb;
+        transition: background 0.2s;
+    }
+    
+    .badge-outcome {
+        padding: 5px 12px;
+        border-radius: 25px;
+        font-weight: 600;
+        font-size: 0.75rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    
+    .badge-outcome.alive {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    
+    .badge-outcome.death {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+    
+    .pagination .page-link {
+        border: none;
+        color: #4f46e5;
+        border-radius: 8px;
+        margin: 0 2px;
+        padding: 8px 14px;
+        font-weight: 500;
+    }
+    
+    .pagination .page-link:hover {
+        background: #e0e7ff;
+        color: #4f46e5;
+    }
+    
+    .pagination .page-item.active .page-link {
+        background: #4f46e5;
+        color: white;
+        border-radius: 8px;
+    }
+    
+    .pagination .page-item.disabled .page-link {
+        color: #d1d5db;
+    }
+    
+    .btn-group .btn {
+        border-radius: 6px;
+        margin: 0 2px;
+        padding: 5px 10px;
+    }
+    
+    .btn-group .btn-info {
+        background: #e0e7ff;
+        border-color: #e0e7ff;
+        color: #4f46e5;
+    }
+    
+    .btn-group .btn-info:hover {
+        background: #c7d2fe;
+        border-color: #c7d2fe;
+        color: #4f46e5;
+    }
+    
+    .btn-group .btn-warning {
+        background: #fef3c7;
+        border-color: #fef3c7;
+        color: #d97706;
+    }
+    
+    .btn-group .btn-warning:hover {
+        background: #fde68a;
+        border-color: #fde68a;
+        color: #d97706;
+    }
+    
+    .btn-group .btn-danger {
+        background: #fee2e2;
+        border-color: #fee2e2;
+        color: #dc2626;
+    }
+    
+    .btn-group .btn-danger:hover {
+        background: #fecaca;
+        border-color: #fecaca;
+        color: #dc2626;
+    }
+    
+    @media (max-width: 768px) {
+        .table-container {
+            padding: 10px;
+        }
+        .table-container .table {
+            font-size: 0.85rem;
+        }
+        .table-container .table thead th {
+            font-size: 0.7rem;
+            padding: 8px 10px;
+        }
+        .table-container .table tbody td {
+            padding: 8px 10px;
+        }
+        .btn-group .btn {
+            padding: 3px 6px;
+            font-size: 0.8rem;
+        }
+        .badge {
+            font-size: 0.7rem;
+        }
+    }
+</style>
+{% endblock %}

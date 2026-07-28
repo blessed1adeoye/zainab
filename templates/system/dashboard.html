@@ -1,0 +1,215 @@
+<!-- system/dashboard.html -->
+
+
+{% extends 'system/base.html' %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Statistics Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon" style="background: #e0e7ff; color: #4f46e5;">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-number">{{ total_patients }}</div>
+            <div class="stat-label">Total Patients</div>
+            <div class="stat-change text-primary">
+                <i class="fas fa-arrow-up"></i> {{ recent_patients }} new this week
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon" style="background: #d1fae5; color: #10b981;">
+                <i class="fas fa-heart"></i>
+            </div>
+            <div class="stat-number">{{ alive_patients }}</div>
+            <div class="stat-label">Alive</div>
+            <div class="stat-change text-success">
+                <i class="fas fa-check-circle"></i> {{ alive_patients|floatformat:0 }} patients
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon" style="background: #fee2e2; color: #ef4444;">
+                <i class="fas fa-skull"></i>
+            </div>
+            <div class="stat-number">{{ death_patients }}</div>
+            <div class="stat-label">Deaths</div>
+            <div class="stat-change text-danger">
+                <i class="fas fa-exclamation-triangle"></i> {{ mortality_rate }}% mortality rate
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon" style="background: #fef3c7; color: #f59e0b;">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-number">{{ avg_delay }}</div>
+            <div class="stat-label">Avg. Delay (days)</div>
+            <div class="stat-change text-warning">
+                <i class="fas fa-calendar"></i> Time to seek care
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <!-- Gender Distribution -->
+    <div class="col-md-6">
+        <div class="stat-card">
+            <h6 class="fw-bold mb-3"><i class="fas fa-venus-mars me-2"></i> Gender Distribution</h6>
+            <div class="d-flex justify-content-around align-items-center" style="height: 150px;">
+                <div class="text-center">
+                    <div style="width: 80px; height: 80px; border-radius: 50%; background: conic-gradient(#4f46e5 0% {{ male_percentage }}%, #e5e7eb {{ male_percentage }}%); display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                        <div style="width: 60px; height: 60px; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.2rem;">
+                            {{ male_percentage }}%
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <span class="badge bg-primary">Male</span>
+                        <span class="fw-bold">{{ male_count }}</span>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <div style="width: 80px; height: 80px; border-radius: 50%; background: conic-gradient(#ec4899 0% {{ female_percentage }}%, #e5e7eb {{ female_percentage }}%); display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                        <div style="width: 60px; height: 60px; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.2rem;">
+                            {{ female_percentage }}%
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <span class="badge bg-pink" style="background: #ec4899;">Female</span>
+                        <span class="fw-bold">{{ female_count }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Monthly Trends -->
+    <div class="col-md-6">
+        <div class="stat-card">
+            <h6 class="fw-bold mb-3"><i class="fas fa-chart-line me-2"></i> Monthly Trends</h6>
+            <div style="height: 150px; display: flex; align-items: flex-end; gap: 10px; padding-top: 10px;">
+                {% for data in monthly_data %}
+                    <div style="flex: 1; display: flex; flex-direction: column; align-items: center;">
+                        <div style="width: 100%; background: #4f46e5; height: {{ data.count|default:0|add:1 }}0px; border-radius: 5px 5px 0 0; min-height: 5px; transition: all 0.3s;"></div>
+                        <div style="font-size: 0.7rem; color: #6b7280; margin-top: 5px; text-align: center;">{{ data.month|slice:":3" }}</div>
+                        <div style="font-size: 0.7rem; font-weight: 600; color: #1f2937;">{{ data.count }}</div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Symptoms and Comorbidities -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="stat-card">
+            <h6 class="fw-bold mb-3"><i class="fas fa-notes-medical me-2"></i> Common Symptoms</h6>
+            {% for symptom, count in symptom_counts.items %}
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span>{{ symptom }}</span>
+                    <div class="d-flex align-items-center">
+                        <div class="progress" style="width: 150px; height: 8px;">
+                            <div class="progress-bar" style="width: {% if total_patients > 0 %}{{ count|divisibleby:total_patients|add:0 }}%{% else %}0%{% endif %}; background: #4f46e5;"></div>
+                        </div>
+                        <span class="ms-2 fw-bold" style="font-size: 0.9rem; min-width: 30px;">{{ count }}</span>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-muted">No symptoms recorded yet</p>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="stat-card">
+            <h6 class="fw-bold mb-3"><i class="fas fa-heartbeat me-2"></i> Common Comorbidities</h6>
+            {% for comorbidity, count in comorbidity_counts.items %}
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span>{{ comorbidity }}</span>
+                    <div class="d-flex align-items-center">
+                        <div class="progress" style="width: 150px; height: 8px;">
+                            <div class="progress-bar" style="width: {% if total_patients > 0 %}{{ count|divisibleby:total_patients|add:0 }}%{% else %}0%{% endif %}; background: #f59e0b;"></div>
+                        </div>
+                        <span class="ms-2 fw-bold" style="font-size: 0.9rem; min-width: 30px;">{{ count }}</span>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-muted">No comorbidities recorded yet</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Recent Records -->
+<div class="stat-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0"><i class="fas fa-clock me-2"></i> Recent Records</h6>
+        <a href="{% url 'system:patient_list' %}" class="btn btn-sm btn-primary">View All</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Sex</th>
+                    <th>Age (months)</th>
+                    <th>Residence</th>
+                    <th>Outcome</th>
+                    <th>Created</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for patient in recent_records %}
+                    <tr>
+                        <td>#{{ patient.id }}</td>
+                        <td>{{ patient.get_sex_display }}</td>
+                        <td>{{ patient.age }}</td>
+                        <td>{{ patient.place_of_residence|truncatechars:30 }}</td>
+                        <td>
+                            <span class="badge-outcome {{ patient.outcome }}">
+                                {{ patient.get_outcome_display }}
+                            </span>
+                        </td>
+                        <td>{{ patient.created_at|date:"Y-m-d H:i" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">No records found</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // Calculate percentages for gender
+    const totalGender = {{ male_count }} + {{ female_count }};
+    const malePercentage = totalGender > 0 ? Math.round({{ male_count }} / totalGender * 100) : 0;
+    const femalePercentage = totalGender > 0 ? Math.round({{ female_count }} / totalGender * 100) : 0;
+    
+    // Update gender charts
+    document.querySelectorAll('.stat-card').forEach(card => {
+        const maleDiv = card.querySelector('div[style*="conic-gradient"]');
+        if (maleDiv) {
+            maleDiv.style.background = `conic-gradient(#4f46e5 0% ${malePercentage}%, #e5e7eb ${malePercentage}%)`;
+        }
+        const femaleDiv = card.querySelectorAll('div[style*="conic-gradient"]')[1];
+        if (femaleDiv) {
+            femaleDiv.style.background = `conic-gradient(#ec4899 0% ${femalePercentage}%, #e5e7eb ${femalePercentage}%)`;
+        }
+    });
+</script>
+{% endblock %}
