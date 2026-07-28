@@ -13,4 +13,6 @@ urlpatterns = [
     path('patients/<int:pk>/update/', views.patient_update, name='patient_update'),
     path('patients/<int:pk>/delete/', views.patient_delete, name='patient_delete'),
     path('search/', views.search_patients, name='search_patients'),
+    path('export/excel/', views.export_to_excel, name='export_excel'),
+    path('export/filtered/', views.export_filtered_excel, name='export_filtered_excel'),
 ]

@@ -1,15 +1,75 @@
+<!-- templates/system/patient_list.html -->
+
 {% extends 'system/base.html' %}
 
 {% block page_title %}Patient Records{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
     <h5 class="fw-bold mb-0">
         <i class="fas fa-list"></i> All Patient Records
         <span class="badge bg-primary ms-2">{{ page_obj.paginator.count }}</span>
     </h5>
-    <div>
-        <a href="{% url 'system:patient_create' %}" class="btn btn-success">
+    <div class="d-flex gap-2 flex-wrap">
+        <!-- Export Dropdown -->
+        <div class="dropdown">
+            <button class="btn btn-success dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="fas fa-file-excel"></i> Export
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                    <a class="dropdown-item" href="{% url 'system:export_excel' %}">
+                        <i class="fas fa-download me-2 text-success"></i> Export All Records
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <a class="dropdown-item" href="{% url 'system:export_filtered_excel' %}?outcome=alive">
+                        <i class="fas fa-heart me-2 text-success"></i> Export Alive Only
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" href="{% url 'system:export_filtered_excel' %}?outcome=death">
+                        <i class="fas fa-skull me-2 text-danger"></i> Export Deaths Only
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <a class="dropdown-item" href="{% url 'system:export_filtered_excel' %}?immunization=immunized">
+                        <i class="fas fa-check-circle me-2 text-success"></i> Export Immunized Only
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" href="{% url 'system:export_filtered_excel' %}?immunization=not_immunized">
+                        <i class="fas fa-exclamation-circle me-2 text-warning"></i> Export Not Immunized
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <a class="dropdown-item" href="{% url 'system:export_filtered_excel' %}?sex=male">
+                        <i class="fas fa-male me-2 text-primary"></i> Export Males Only
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" href="{% url 'system:export_filtered_excel' %}?sex=female">
+                        <i class="fas fa-female me-2" style="color: #ec4899;"></i> Export Females Only
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <a class="dropdown-item" href="{% url 'system:export_filtered_excel' %}?referred=referred">
+                        <i class="fas fa-ambulance me-2 text-info"></i> Export Referred Only
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" href="{% url 'system:export_filtered_excel' %}?referred=not_referred">
+                        <i class="fas fa-walking me-2 text-secondary"></i> Export Not Referred
+                    </a>
+                </li>
+            </ul>
+        </div>
+        
+        <a href="{% url 'system:patient_create' %}" class="btn btn-primary">
             <i class="fas fa-plus"></i> New Record
         </a>
     </div>
@@ -166,8 +226,17 @@
                 <a href="?immunization=not_immunized" class="btn btn-sm btn-outline-warning">
                     <i class="fas fa-exclamation-circle"></i> Not Immunized
                 </a>
+                <a href="?sex=male" class="btn btn-sm btn-outline-info">
+                    <i class="fas fa-male"></i> Male
+                </a>
+                <a href="?sex=female" class="btn btn-sm" style="color: #ec4899; border: 1px solid #ec4899; background: transparent;">
+                    <i class="fas fa-female"></i> Female
+                </a>
+                <a href="?referred=referred" class="btn btn-sm btn-outline-info">
+                    <i class="fas fa-ambulance"></i> Referred
+                </a>
                 <a href="{% url 'system:patient_list' %}" class="btn btn-sm btn-outline-secondary">
-                    <i class="fas fa-times"></i> Clear
+                    <i class="fas fa-times"></i> Clear All
                 </a>
             </div>
         </div>
@@ -319,6 +388,41 @@
         color: #dc2626;
     }
     
+    /* Dropdown Styles */
+    .dropdown-menu {
+        border: none;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        border-radius: 12px;
+        padding: 8px;
+        min-width: 220px;
+    }
+    
+    .dropdown-item {
+        border-radius: 8px;
+        padding: 8px 16px;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+    }
+    
+    .dropdown-item:hover {
+        background: #f3f4f6;
+    }
+    
+    .dropdown-item i {
+        width: 20px;
+        text-align: center;
+    }
+    
+    .dropdown-divider {
+        margin: 4px 0;
+    }
+    
+    .btn-outline-pink:hover {
+        background: #ec4899;
+        color: white;
+        border-color: #ec4899;
+    }
+    
     @media (max-width: 768px) {
         .table-container {
             padding: 10px;
@@ -339,6 +443,13 @@
         }
         .badge {
             font-size: 0.7rem;
+        }
+        .dropdown-menu {
+            min-width: 180px;
+        }
+        .dropdown-item {
+            font-size: 0.8rem;
+            padding: 6px 12px;
         }
     }
 </style>

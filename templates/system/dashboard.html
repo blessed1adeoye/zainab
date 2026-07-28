@@ -6,6 +6,13 @@
 {% block page_title %}Dashboard{% endblock %}
 
 {% block content %}
+<!-- Export Button -->
+<div class="d-flex justify-content-end mb-3">
+    <a href="{% url 'system:export_excel' %}" class="btn btn-success">
+        <i class="fas fa-file-excel"></i> Export All Data
+    </a>
+</div>
+
 <!-- Statistics Cards -->
 <div class="row g-4 mb-4">
     <div class="col-xl-3 col-lg-6 col-md-6">
@@ -69,9 +76,9 @@
             <h6 class="fw-bold mb-3"><i class="fas fa-venus-mars me-2"></i> Gender Distribution</h6>
             <div class="d-flex justify-content-around align-items-center" style="height: 150px;">
                 <div class="text-center">
-                    <div style="width: 80px; height: 80px; border-radius: 50%; background: conic-gradient(#4f46e5 0% {{ male_percentage }}%, #e5e7eb {{ male_percentage }}%); display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                    <div style="width: 80px; height: 80px; border-radius: 50%; background: conic-gradient(#4f46e5 0% 0%, #e5e7eb 0%); display: flex; align-items: center; justify-content: center; margin: 0 auto;">
                         <div style="width: 60px; height: 60px; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.2rem;">
-                            {{ male_percentage }}%
+                            {{ male_percentage|default:0 }}%
                         </div>
                     </div>
                     <div class="mt-2">
@@ -80,13 +87,13 @@
                     </div>
                 </div>
                 <div class="text-center">
-                    <div style="width: 80px; height: 80px; border-radius: 50%; background: conic-gradient(#ec4899 0% {{ female_percentage }}%, #e5e7eb {{ female_percentage }}%); display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                    <div style="width: 80px; height: 80px; border-radius: 50%; background: conic-gradient(#ec4899 0% 0%, #e5e7eb 0%); display: flex; align-items: center; justify-content: center; margin: 0 auto;">
                         <div style="width: 60px; height: 60px; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.2rem;">
-                            {{ female_percentage }}%
+                            {{ female_percentage|default:0 }}%
                         </div>
                     </div>
                     <div class="mt-2">
-                        <span class="badge bg-pink" style="background: #ec4899;">Female</span>
+                        <span class="badge" style="background: #ec4899;">Female</span>
                         <span class="fw-bold">{{ female_count }}</span>
                     </div>
                 </div>
@@ -101,11 +108,80 @@
             <div style="height: 150px; display: flex; align-items: flex-end; gap: 10px; padding-top: 10px;">
                 {% for data in monthly_data %}
                     <div style="flex: 1; display: flex; flex-direction: column; align-items: center;">
-                        <div style="width: 100%; background: #4f46e5; height: {{ data.count|default:0|add:1 }}0px; border-radius: 5px 5px 0 0; min-height: 5px; transition: all 0.3s;"></div>
+                        <div style="width: 100%; background: #4f46e5; height: {% widthratio data.count 1 10 %}px; border-radius: 5px 5px 0 0; min-height: 5px; transition: all 0.3s;"></div>
                         <div style="font-size: 0.7rem; color: #6b7280; margin-top: 5px; text-align: center;">{{ data.month|slice:":3" }}</div>
                         <div style="font-size: 0.7rem; font-weight: 600; color: #1f2937;">{{ data.count }}</div>
                     </div>
                 {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Immunization & Referral Statistics -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="stat-card">
+            <h6 class="fw-bold mb-3"><i class="fas fa-shield-alt me-2"></i> Immunization Status</h6>
+            <div class="row align-items-center">
+                <div class="col-6">
+                    <div style="position: relative; display: inline-block;">
+                        <div style="width: 120px; height: 120px; border-radius: 50%; background: conic-gradient(#10b981 0% {{ immunization_percentage|default:0 }}%, #e5e7eb {{ immunization_percentage|default:0 }}%); display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                            <div style="width: 90px; height: 90px; border-radius: 50%; background: white; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                                <span style="font-weight: 700; font-size: 1.5rem;">{{ immunized_count|default:0 }}</span>
+                                <span style="font-size: 0.7rem; color: #6b7280;">Immunized</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="mt-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span><span class="badge bg-success">Immunized</span></span>
+                            <span class="fw-bold">{{ immunized_count|default:0 }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span><span class="badge bg-warning">Not Immunized</span></span>
+                            <span class="fw-bold">{{ not_immunized_count|default:0 }}</span>
+                        </div>
+                        <div class="mt-3 text-muted small">
+                            <i class="fas fa-info-circle"></i> {{ immunization_percentage|default:0 }}% immunized
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="stat-card">
+            <h6 class="fw-bold mb-3"><i class="fas fa-ambulance me-2"></i> Referral Status</h6>
+            <div class="row align-items-center">
+                <div class="col-6">
+                    <div style="position: relative; display: inline-block;">
+                        <div style="width: 120px; height: 120px; border-radius: 50%; background: conic-gradient(#8b5cf6 0% {{ referral_percentage|default:0 }}%, #e5e7eb {{ referral_percentage|default:0 }}%); display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                            <div style="width: 90px; height: 90px; border-radius: 50%; background: white; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                                <span style="font-weight: 700; font-size: 1.5rem;">{{ referred_count|default:0 }}</span>
+                                <span style="font-size: 0.7rem; color: #6b7280;">Referred</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="mt-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span><span class="badge" style="background: #8b5cf6;">Referred</span></span>
+                            <span class="fw-bold">{{ referred_count|default:0 }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span><span class="badge bg-secondary">Not Referred</span></span>
+                            <span class="fw-bold">{{ not_referred_count|default:0 }}</span>
+                        </div>
+                        <div class="mt-3 text-muted small">
+                            <i class="fas fa-info-circle"></i> {{ referral_percentage|default:0 }}% referred
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -121,7 +197,7 @@
                     <span>{{ symptom }}</span>
                     <div class="d-flex align-items-center">
                         <div class="progress" style="width: 150px; height: 8px;">
-                            <div class="progress-bar" style="width: {% if total_patients > 0 %}{{ count|divisibleby:total_patients|add:0 }}%{% else %}0%{% endif %}; background: #4f46e5;"></div>
+                            <div class="progress-bar" style="width: {% if total_patients > 0 %}{% widthratio count total_patients 100 %}{% else %}0{% endif %}%; background: #4f46e5;"></div>
                         </div>
                         <span class="ms-2 fw-bold" style="font-size: 0.9rem; min-width: 30px;">{{ count }}</span>
                     </div>
@@ -140,7 +216,7 @@
                     <span>{{ comorbidity }}</span>
                     <div class="d-flex align-items-center">
                         <div class="progress" style="width: 150px; height: 8px;">
-                            <div class="progress-bar" style="width: {% if total_patients > 0 %}{{ count|divisibleby:total_patients|add:0 }}%{% else %}0%{% endif %}; background: #f59e0b;"></div>
+                            <div class="progress-bar" style="width: {% if total_patients > 0 %}{% widthratio count total_patients 100 %}{% else %}0{% endif %}%; background: #f59e0b;"></div>
                         </div>
                         <span class="ms-2 fw-bold" style="font-size: 0.9rem; min-width: 30px;">{{ count }}</span>
                     </div>
@@ -156,7 +232,12 @@
 <div class="stat-card">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h6 class="fw-bold mb-0"><i class="fas fa-clock me-2"></i> Recent Records</h6>
-        <a href="{% url 'system:patient_list' %}" class="btn btn-sm btn-primary">View All</a>
+        <div>
+            <a href="{% url 'system:export_excel' %}" class="btn btn-sm btn-success me-2">
+                <i class="fas fa-file-excel"></i> Export All
+            </a>
+            <a href="{% url 'system:patient_list' %}" class="btn btn-sm btn-primary">View All</a>
+        </div>
     </div>
     <div class="table-responsive">
         <table class="table table-hover">
@@ -164,8 +245,10 @@
                 <tr>
                     <th>ID</th>
                     <th>Sex</th>
-                    <th>Age (months)</th>
+                    <th>Age</th>
                     <th>Residence</th>
+                    <th>Immunization</th>
+                    <th>Referred</th>
                     <th>Outcome</th>
                     <th>Created</th>
                 </tr>
@@ -173,12 +256,28 @@
             <tbody>
                 {% for patient in recent_records %}
                     <tr>
-                        <td>#{{ patient.id }}</td>
-                        <td>{{ patient.get_sex_display }}</td>
-                        <td>{{ patient.age }}</td>
+                        <td><span class="fw-bold">#{{ patient.id }}</span></td>
+                        <td>
+                            <span class="badge {% if patient.sex == 'male' %}bg-primary{% else %}" style="background: #ec4899;{% endif %}">
+                                {{ patient.get_sex_display }}
+                            </span>
+                        </td>
+                        <td>{{ patient.age }} {{ patient.age_unit }}</td>
                         <td>{{ patient.place_of_residence|truncatechars:30 }}</td>
                         <td>
+                            <span class="badge {% if patient.immunization_status == 'immunized' %}bg-success{% else %}bg-warning{% endif %}">
+                                <i class="fas {% if patient.immunization_status == 'immunized' %}fa-check-circle{% else %}fa-exclamation-circle{% endif %} me-1"></i>
+                                {{ patient.get_immunization_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge {% if patient.reason_for_seeking == 'referred' %}bg-info{% else %}bg-secondary{% endif %}">
+                                {{ patient.get_reason_for_seeking_display }}
+                            </span>
+                        </td>
+                        <td>
                             <span class="badge-outcome {{ patient.outcome }}">
+                                <i class="fas {% if patient.outcome == 'alive' %}fa-heart{% else %}fa-skull{% endif %} me-1"></i>
                                 {{ patient.get_outcome_display }}
                             </span>
                         </td>
@@ -186,13 +285,164 @@
                     </tr>
                 {% empty %}
                     <tr>
-                        <td colspan="6" class="text-center text-muted">No records found</td>
+                        <td colspan="8" class="text-center text-muted">No records found</td>
                     </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 </div>
+
+<!-- Quick Stats Footer -->
+<div class="row g-3 mt-3">
+    <div class="col-md-12">
+        <div class="stat-card" style="background: #f9fafb;">
+            <div class="row text-center">
+                <div class="col-md-3">
+                    <div class="fw-bold text-primary">{{ total_patients }}</div>
+                    <small class="text-muted">Total Records</small>
+                </div>
+                <div class="col-md-3">
+                    <div class="fw-bold text-success">{{ alive_patients }}</div>
+                    <small class="text-muted">Survived</small>
+                </div>
+                <div class="col-md-3">
+                    <div class="fw-bold text-danger">{{ death_patients }}</div>
+                    <small class="text-muted">Deceased</small>
+                </div>
+                <div class="col-md-3">
+                    <div class="fw-bold text-info">{{ immunized_count|default:0 }}</div>
+                    <small class="text-muted">Immunized</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .stat-card {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        transition: all 0.3s;
+        border: none;
+        height: 100%;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+    }
+    
+    .stat-card .stat-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 15px;
+    }
+    
+    .stat-card .stat-number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1f2937;
+    }
+    
+    .stat-card .stat-label {
+        color: #6b7280;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    .stat-card .stat-change {
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-top: 5px;
+    }
+    
+    .badge-outcome {
+        padding: 5px 12px;
+        border-radius: 25px;
+        font-weight: 600;
+        font-size: 0.75rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    
+    .badge-outcome.alive {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    
+    .badge-outcome.death {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+    
+    .progress {
+        background: #f3f4f6;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    
+    .progress-bar {
+        border-radius: 10px;
+        transition: width 0.6s ease;
+    }
+    
+    .table {
+        margin-bottom: 0;
+    }
+    
+    .table thead th {
+        background: #f9fafb;
+        border-bottom: 2px solid #e5e7eb;
+        color: #6b7280;
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 10px 12px;
+    }
+    
+    .table tbody td {
+        padding: 10px 12px;
+        vertical-align: middle;
+        border-bottom: 1px solid #f3f4f6;
+        font-size: 0.9rem;
+    }
+    
+    .table tbody tr:hover {
+        background: #f9fafb;
+    }
+    
+    @media (max-width: 768px) {
+        .stat-card .stat-number {
+            font-size: 1.5rem;
+        }
+        .stat-card {
+            padding: 15px;
+        }
+        .progress {
+            width: 100px !important;
+        }
+        .table {
+            font-size: 0.85rem;
+        }
+        .table thead th {
+            font-size: 0.7rem;
+            padding: 6px 8px;
+        }
+        .table tbody td {
+            padding: 6px 8px;
+        }
+    }
+</style>
 
 <script>
     // Calculate percentages for gender
@@ -203,12 +453,17 @@
     // Update gender charts
     document.querySelectorAll('.stat-card').forEach(card => {
         const maleDiv = card.querySelector('div[style*="conic-gradient"]');
-        if (maleDiv) {
-            maleDiv.style.background = `conic-gradient(#4f46e5 0% ${malePercentage}%, #e5e7eb ${malePercentage}%)`;
-        }
-        const femaleDiv = card.querySelectorAll('div[style*="conic-gradient"]')[1];
-        if (femaleDiv) {
-            femaleDiv.style.background = `conic-gradient(#ec4899 0% ${femalePercentage}%, #e5e7eb ${femalePercentage}%)`;
+        if (maleDiv && maleDiv.textContent.includes('%')) {
+            // Update male chart
+            const maleChart = card.querySelectorAll('div[style*="conic-gradient"]')[0];
+            if (maleChart) {
+                maleChart.style.background = `conic-gradient(#4f46e5 0% ${malePercentage}%, #e5e7eb ${malePercentage}%)`;
+            }
+            // Update female chart
+            const femaleChart = card.querySelectorAll('div[style*="conic-gradient"]')[1];
+            if (femaleChart) {
+                femaleChart.style.background = `conic-gradient(#ec4899 0% ${femalePercentage}%, #e5e7eb ${femalePercentage}%)`;
+            }
         }
     });
 </script>
