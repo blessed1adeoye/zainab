@@ -1,0 +1,341 @@
+================================================================================
+                  COMPLETE POWER QUERY LECTURE SCRIPT
+                          (Excel - Beginner to Intermediate)
+================================================================================
+
+Welcome, everyone. Today, we are going to change the way you work with data 
+forever. We are learning Power Query. 
+
+By the end of this lecture, you will be able to take messy, horrible data, 
+clean it, combine it with other files, and set it up so that it updates itself 
+with a single click of a button. No more copy-pasting. No more manual VLOOKUPs. 
+Let us begin.
+
+================================================================================
+PART 1: THE INTRODUCTION - WHAT IS POWER QUERY?
+================================================================================
+
+Power Query is an ETL tool. 
+E = Extract (Get data from somewhere)
+T = Transform (Clean and shape it)
+L = Load (Put it into Excel as a table or PivotTable).
+
+The most important rule to remember: Power Query NEVER changes your original 
+source data. You could have a file on your desktop. You can connect to it, 
+delete half the rows, change all the names, and merge it with another file. 
+When you hit Close & Load, your original desktop file remains untouched. 
+Power Query only stores the INSTRUCTIONS on how to clean it. 
+
+Think of Power Query like a recipe in a cookbook. You are writing down the steps 
+(peel the carrot, chop the carrot, boil the carrot). The raw carrot is your 
+source data. The finished soup is the output in your Excel sheet. The recipe 
+never destroys the raw carrot.
+
+To open Power Query:
+- Go to the Data tab on the Excel ribbon.
+- Click "Get Data" -> "From File" -> "From Excel Workbook" (or "From Table/Range" 
+  if your data is already inside this Excel file).
+
+This opens the Power Query Editor. This is a separate window. It looks scary, 
+but it is your new best friend.
+
+================================================================================
+PART 2: THE INTERFACE - WHERE ARE WE?
+================================================================================
+
+Look at the Power Query Editor window. I want to point out four critical areas:
+
+1. The QUERY SETTINGS pane on the far right. 
+   This is your history log. Every time you click a button, a new step appears 
+   here. You can click on any step to go back in time. If you make a mistake, 
+   you don't hit Ctrl+Z. You just delete the step on the right. 
+
+2. The FORMULA BAR at the top.
+   Power Query uses a language called "M". You don't need to memorize M code. 
+   When you click buttons, the code writes itself up here. However, M is 
+   case-sensitive. If you do type code, Date.Year is correct. date.year is wrong.
+
+3. The DATA PREVIEW window in the middle.
+   This only shows the first 1,000 rows. It does not load the whole file. 
+   This saves your computer's memory.
+
+4. The "Close & Load" button on the far left of the Home tab.
+   This is the finish line. We click this when we are done to send the data 
+   back into Excel.
+
+================================================================================
+PART 3: BASIC DATA SHAPING (THE CLEANING TOOLS)
+================================================================================
+
+Let's clean some data. I have a file with blank rows at the top, weird headers, 
+and extra columns.
+
+Step 1: Remove Top Rows.
+- Go to Home -> Reduce Rows -> Remove Rows -> Remove Top Rows.
+- If the first 3 rows are junk, remove 3 rows.
+
+Step 2: Promote Headers.
+- After removing junk rows, your actual headers (like "Name", "Date", "Sales") 
+  are probably in row 1 now.
+- Go to Home -> Transform -> Use First Row as Headers.
+- IMPORTANT: Always check the data preview after this. If you see "Column1", 
+  "Column2" as headers, it means your headers weren't in the first row. Undo this 
+  step and remove more top rows.
+
+Step 3: Remove Unnecessary Columns.
+- This is my golden rule: Less is more. If you don't need a column, get rid of it 
+  immediately. It makes the query run faster.
+- Right-click the column header -> Remove.
+
+Step 4: Data Types.
+- Look at the left of the column header. You will see an icon.
+  "ABC" means Text. "123" means Number. The calendar means Date.
+- Click the icon to change the data type.
+- WARNING: If a number has a dollar sign ($) or a comma, PQ sees it as Text. 
+  You must remove the $ first using Find & Replace, or change the type to 
+  "Currency" or "Decimal Number".
+
+Exercise for the class: 
+Take a raw dataset. Remove the top 4 rows. Promote headers. Remove columns F, G, 
+and H. Change the "Price" column to a decimal number. Notice how each action 
+creates a new step on the right panel.
+
+================================================================================
+PART 4: THE UNPIVOT - THE MAGIC TRICK
+================================================================================
+
+This is the single most useful tool in Power Query. I call this the "Aha!" moment.
+
+Look at this data. It has columns for January, February, and March. This is 
+called "wide" data. It looks like a report. 
+The problem? You cannot make a chart out of this. You cannot filter this by month 
+easily. 
+
+Power Query needs "tall" data. This means one column for "Month" and one column 
+for "Sales".
+
+How to fix it:
+1. Select the columns you want to turn into rows. 
+   (Click January, hold Ctrl, click February, click March).
+2. Go to Transform -> Unpivot Columns -> Unpivot Only Selected Columns.
+
+Watch what happens. The three month columns disappear and are replaced by two 
+columns:
+- "Attribute" (which holds the month names: Jan, Feb, Mar)
+- "Value" (which holds the sales numbers).
+
+This is now chart-ready data. 
+
+If you ever need to go back (wide to tall), use the Pivot button. But 90% of the 
+time, you are unpivoting. Remember: If your data looks like a report, it is 
+wrong. If it looks like a database table (rows and rows of records), it is right.
+
+================================================================================
+PART 5: APPEND VS MERGE (STACKING VS LOOKUP)
+================================================================================
+
+We are going to learn two ways to combine data. Append and Merge. They are very 
+different.
+
+--- 5.1: APPEND (Stacking) ---
+Use Append when you have two files that have the SAME columns and you want to 
+stack them on top of each other. 
+Example: January Sales file and February Sales file.
+
+How to do it:
+- Load Query 1 (Jan) and Query 2 (Feb) into the editor.
+- Click on Query 1. 
+- Go to Home -> Combine -> Append Queries.
+- Select Query 2 as the table to append.
+- Result: Jan and Feb are now in one long list. 
+
+--- 5.2: MERGE (The VLOOKUP Killer) ---
+Use Merge when you have two different tables that share a common ID. 
+Example: An "Orders" table with a CustomerID, and a "Customers" table with 
+CustomerID and Customer Name. You want to bring the Customer Name into the Orders 
+table WITHOUT using VLOOKUP.
+
+How to do it:
+- Click on the main table (Orders).
+- Go to Home -> Combine -> Merge Queries.
+- A box appears. 
+  1. Click the CustomerID column in the Orders table.
+  2. Drop down to the Customers table and click the CustomerID column there.
+  3. Under "Join Kind", select "Left Outer". 
+     (This means "Keep everything from the Orders table, and only bring in 
+     matching info from the Customers table").
+- Click OK.
+- A new column appears called "Customers". Click the little Expand icon 
+  (the double-headed arrows) at the top of the column.
+- UNCHECK "Use original column name as prefix". 
+- Select ONLY the columns you need (e.g., just Customer Name).
+- Click OK.
+
+The Customer Name is now in your Orders table. It is dynamic. If you change the 
+source Customers file, refresh and it updates automatically. No more manual 
+VLOOKUP errors.
+
+================================================================================
+PART 6: THE HOLY GRAIL - COMBINING FILES FROM A FOLDER
+================================================================================
+
+What if you have 12 monthly files? Or 50 daily files? You don't want to Append 
+them one by one. 
+
+Power Query can combine ALL files in a folder.
+
+Step 1: Go to Data -> Get Data -> From File -> From Folder.
+Step 2: Browse to your folder and click Open.
+Step 3: A window shows a list of files. Click "Combine & Transform Data".
+Step 4: Power Query will ask for a "Sample File". Pick the first one. 
+        It will show you the data. Click OK.
+
+Power Query will now:
+1. Open every file in that folder.
+2. Apply the exact same cleaning steps to all of them.
+3. Append them all together into one massive table.
+
+THE POWER MOVE: 
+If next month you save a new file into that folder, you don't need to redo this 
+process. Just go to Excel, right-click the output table, and click "Refresh". 
+The new file is automatically pulled in. 
+
+This is where your students will start cheering.
+
+================================================================================
+PART 7: CONDITIONAL LOGIC AND CUSTOM COLUMNS
+================================================================================
+
+Sometimes you need to create a new column based on a rule.
+
+--- 7.1: Conditional Column (The IF Statement) ---
+- Go to Add Column -> Conditional Column.
+- Give the new column a name, e.g., "Sales Tier".
+- Rule: If column "Sales" is greater than 10,000 then output "High" 
+  Else output "Low".
+- Click OK. The new column appears.
+
+--- 7.2: Custom Column (For formulas) ---
+- Go to Add Column -> Custom Column.
+- This opens a formula bar.
+- For Text: Type = [First Name] & " " & [Last Name]. 
+  (Note: Use column names in square brackets).
+- For Math: Type = [Quantity] * [Price].
+- Click OK.
+
+A note on M Language: The formula bar is case sensitive. 
+If your column is called "Sales" and you type "sales", it will not find it. 
+Always use the scrollable list on the left side of the Custom Column window to 
+double-check the exact spelling of your columns.
+
+================================================================================
+PART 8: DATE INTELLIGENCE
+================================================================================
+
+Dates are tricky in Excel. Power Query makes them easier.
+
+If you have a date column:
+- Select the column.
+- Go to Add Column -> Date -> (drop down).
+- Select: Year, Month, Quarter, Day of Week, or Day of Month.
+- Power Query extracts that piece of information into a new column.
+
+Pro Tip for Aging (Calculating how old something is):
+- Add a Custom Column.
+- Formula: = Date.From(DateTime.LocalNow()) - [YourDateColumn]
+- This gives you the exact number of days between today and that date. 
+- You can then divide by 365 to get years without using DATEDIF.
+
+================================================================================
+PART 9: THE FINAL MILE - LOADING AND REFRESHING
+================================================================================
+
+You have cleaned your data. Now you need to put it into Excel.
+
+At the top left of the Power Query Editor, click "Close & Load".
+
+Three options appear:
+1. "Close & Load To..." -> Choose "Table" if you want a static list of data.
+2. Choose "PivotTable Report" if you want to create a dashboard based on this 
+   cleaned data.
+3. Choose "Connection Only" if this query is just a helper (used for merging) 
+   and you don't need to see the output.
+
+To refresh the data in the future:
+- In Excel, go to the Data tab.
+- Click "Refresh All". 
+- All connected queries will re-run, pull in the latest data from your source 
+  files, and update your tables/PivotTables.
+
+================================================================================
+PART 10: FINAL CLASS PROJECT (TO TEST YOUR SKILLS)
+================================================================================
+
+This is your assignment. Do this on your own to test everything you have learned.
+
+Scenario:
+You have a folder called "Sales_2026". Inside are 12 CSV files (Jan to Dec). 
+Each file has:
+- 2 blank rows at the top.
+- The headers start on row 3.
+- Columns: Salesperson, Product, Region, Quantity, and Unit Cost.
+
+There is also a separate Excel file called "Price_List.xlsx" which has 
+Product and Retail_Price.
+
+Your Tasks:
+1. Combine all 12 CSV files from the folder dynamically.
+2. Remove the top 2 blank rows. Promote row 3 to be the headers.
+3. Remove the "Unit Cost" column. We don't need it.
+4. Merge the "Price_List.xlsx" table with your combined data using "Product" 
+   as the matching column. Bring in the Retail_Price.
+5. Add a Custom Column called "Total_Revenue". Formula: [Quantity] * [Retail_Price].
+6. Filter the data to remove any rows where "Region" equals "Cancelled".
+7. Add a column for "Quarter" based on the date of the file (Hint: There is a 
+   Date column in the file. Use Add Column -> Date -> Quarter).
+8. Load the final output as a PivotTable showing Total_Revenue by Region and 
+   by Quarter.
+
+Bonus Challenge:
+Save a new dummy CSV file into the folder named "Test.csv". 
+Go back to your Excel sheet. Right-click the PivotTable and click "Refresh". 
+Does the new data appear? If yes, congratulations. You have just automated your 
+job.
+
+================================================================================
+GOLDEN RULES TO REMEMBER
+================================================================================
+
+1. Always rename your steps. Instead of "Changed Type", rename it to 
+   "Set_Data_Types". Instead of "Removed Columns", rename it to 
+   "Remove_Junk_Columns". This helps you debug errors.
+
+2. If your query is running slow, use "Keep Top Rows" to test your logic on 
+   just 100 rows. When it works, delete the "Keep Top Rows" step and let it 
+   run on the full dataset. This saves you waiting time.
+
+3. Power Query is case-sensitive. "Date.Year" works. "date.year" does not.
+
+4. If you get a red "Expression.Error", click on the step just before the 
+   error in the Query Settings pane. This shows you the data before the error 
+   happened. Usually, it means a data type is wrong or a column name has changed 
+   in the source file.
+
+5. If you rename a column in Power Query, any steps after that which referenced 
+   the OLD name will break. Always rename columns at the very BEGINNING of your 
+   query, before you do any merging or custom columns.
+
+================================================================================
+CONCLUSION
+================================================================================
+
+You now have the foundational skills to handle 80% of data cleaning problems. 
+Power Query is not just a tool; it is a mindset. Instead of fighting with messy 
+data, you now have a recipe to fix it permanently. 
+
+The journey to mastery is just practice. Take any dirty Excel file you have at 
+work, put it into Power Query, and try to clean it. If you get stuck, click the 
+steps on the right until you find where it broke. 
+
+Thank you, and happy querying.
+================================================================================ 
