@@ -11,6 +11,9 @@ import openpyxl
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 
+from .models import DM_and_FU
+from .forms import DMAndFUForm
+
 def dashboard(request):
     # Get statistics
     total_patients = Patient.objects.count()
@@ -130,7 +133,7 @@ def patient_create(request):
         if form.is_valid():
             form.save()
             messages.success(request, 'Patient record created successfully!', extra_tags='success')
-            return redirect('patient_list')
+            return redirect('system:patient_list')
         else:
             messages.error(request, 'Please correct the errors below.', extra_tags='danger')
     else:
@@ -436,4 +439,455 @@ def export_filtered_excel(request):
     
     # Save workbook to response
     wb.save(response)
+    return response
+
+######################################################################################
+
+from .models import Patient, MonthlyData
+from .forms import PatientForm, MonthlyDataForm
+
+
+# ---------- Monthly Data CRUD ----------
+def monthly_list(request):
+    records = MonthlyData.objects.all()
+    paginator = Paginator(records, 12)
+    page_obj = paginator.get_page(request.GET.get('page'))
+    return render(request, 'system/monthly_list.html', {'page_obj': page_obj})
+
+
+def monthly_create(request):
+    if request.method == 'POST':
+        form = MonthlyDataForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Monthly data created successfully!', extra_tags='success')
+            return redirect('system:monthly_list')
+        messages.error(request, 'Please correct the errors below.', extra_tags='danger')
+    else:
+        form = MonthlyDataForm()
+    return render(request, 'system/monthly_form.html', {'form': form, 'action': 'Create'})
+
+
+def monthly_detail(request, pk):
+    record = get_object_or_404(MonthlyData, pk=pk)
+    return render(request, 'system/monthly_detail.html', {'record': record})
+
+
+def monthly_update(request, pk):
+    record = get_object_or_404(MonthlyData, pk=pk)
+    if request.method == 'POST':
+        form = MonthlyDataForm(request.POST, instance=record)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Monthly data updated successfully!', extra_tags='success')
+            return redirect('system:monthly_detail', pk=record.pk)
+        messages.error(request, 'Please correct the errors below.', extra_tags='danger')
+    else:
+        form = MonthlyDataForm(instance=record)
+    return render(request, 'system/monthly_form.html', {'form': form, 'action': 'Update'})
+
+
+def monthly_delete(request, pk):
+    record = get_object_or_404(MonthlyData, pk=pk)
+    if request.method == 'POST':
+        record.delete()
+        messages.success(request, 'Monthly data deleted successfully!', extra_tags='success')
+        return redirect('system:monthly_list')
+    return render(request, 'system/monthly_confirm_delete.html', {'record': record})
+
+
+# ---------- Monthly Data Excel Export ----------
+def export_monthly_excel(request):
+    """Export monthly data to Excel (optionally filtered by year)."""
+    year = request.GET.get('year', '')
+    records = MonthlyData.objects.all()
+    if year:
+        records = records.filter(year=year)
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Monthly Data"
+
+    headers = ['ID', 'Year', 'Month', 'Total', 'CS', 'Created At', 'Updated At']
+
+    header_font = Font(bold=True, color='FFFFFF')
+    header_fill = PatternFill(start_color='4F46E5', end_color='4F46E5', fill_type='solid')
+    header_alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
+
+    for col, header in enumerate(headers, 1):
+        cell = ws.cell(row=1, column=col, value=header)
+        cell.font = header_font
+        cell.fill = header_fill
+        cell.alignment = header_alignment
+
+    for row_idx, r in enumerate(records, 2):
+        row_data = [
+            r.id, r.year, r.get_month_display(), r.total, r.cs,
+            r.created_at.strftime('%Y-%m-%d %H:%M:%S'),
+            r.updated_at.strftime('%Y-%m-%d %H:%M:%S'),
+        ]
+        for col, value in enumerate(row_data, 1):
+            cell = ws.cell(row=row_idx, column=col, value=value)
+            cell.alignment = Alignment(horizontal='left', vertical='center')
+
+    for col in range(1, len(headers) + 1):
+        column_letter = get_column_letter(col)
+        max_length = 0
+        for row in range(1, ws.max_row + 1):
+            v = ws.cell(row=row, column=col).value
+            if v:
+                max_length = max(max_length, len(str(v)))
+        ws.column_dimensions[column_letter].width = min(max_length + 2, 50)
+
+    ws.freeze_panes = 'A2'
+
+    response = HttpResponse(
+        content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )
+    suffix = f"_{year}" if year else ""
+    response['Content-Disposition'] = (
+        f'attachment; filename=monthly_data{suffix}_{datetime.now().strftime("%Y%m%d")}.xlsx'
+    )
+    wb.save(response)
+    return response
+
+
+
+
+
+
+# ==========================================================
+# DM AND FOOT ULCER (DM_and_FU) MANAGEMENT
+# ==========================================================
+
+
+# ----------------------------------------------------------
+# LIST ALL RECORDS
+# ----------------------------------------------------------
+
+def dm_fu_list(request):
+
+    records = DM_and_FU.objects.all()
+
+    # Search by Hospital Number
+    query = request.GET.get('q', '').strip()
+
+    if query:
+        records = records.filter(
+            hospital_number__icontains=query
+        )
+
+    total_records = records.count()
+
+    paginator = Paginator(records, 10)
+
+    page_obj = paginator.get_page(
+        request.GET.get('page')
+    )
+
+    context = {
+        'page_obj': page_obj,
+        'query': query,
+        'total_records': total_records,
+    }
+
+    return render(
+        request,
+        'system/dm_fu_list.html',
+        context
+    )
+
+
+# ----------------------------------------------------------
+# CREATE RECORD
+# ----------------------------------------------------------
+
+def dm_fu_create(request):
+
+    if request.method == 'POST':
+
+        form = DMAndFUForm(request.POST)
+
+        if form.is_valid():
+
+            record = form.save()
+
+            messages.success(
+                request,
+                f'DM and Foot Ulcer record for Hospital Number '
+                f'{record.hospital_number} created successfully!'
+            )
+
+            return redirect('system:dm_fu_list')
+
+        messages.error(
+            request,
+            'Please correct the errors below.'
+        )
+
+    else:
+        form = DMAndFUForm()
+
+    return render(
+        request,
+        'system/dm_fu_form.html',
+        {
+            'form': form,
+            'action': 'Create',
+        }
+    )
+
+
+# ----------------------------------------------------------
+# VIEW RECORD DETAILS
+# ----------------------------------------------------------
+
+def dm_fu_detail(request, pk):
+
+    record = get_object_or_404(
+        DM_and_FU,
+        pk=pk
+    )
+
+    return render(
+        request,
+        'system/dm_fu_detail.html',
+        {
+            'record': record,
+        }
+    )
+
+
+# ----------------------------------------------------------
+# UPDATE RECORD
+# ----------------------------------------------------------
+
+def dm_fu_update(request, pk):
+
+    record = get_object_or_404(
+        DM_and_FU,
+        pk=pk
+    )
+
+    if request.method == 'POST':
+
+        form = DMAndFUForm(
+            request.POST,
+            instance=record
+        )
+
+        if form.is_valid():
+
+            form.save()
+
+            messages.success(
+                request,
+                'DM and Foot Ulcer record updated successfully!'
+            )
+
+            return redirect(
+                'system:dm_fu_detail',
+                pk=record.pk
+            )
+
+        messages.error(
+            request,
+            'Please correct the errors below.'
+        )
+
+    else:
+
+        form = DMAndFUForm(
+            instance=record
+        )
+
+    return render(
+        request,
+        'system/dm_fu_form.html',
+        {
+            'form': form,
+            'action': 'Update',
+            'record': record,
+        }
+    )
+
+
+# ----------------------------------------------------------
+# DELETE RECORD
+# ----------------------------------------------------------
+
+def dm_fu_delete(request, pk):
+
+    record = get_object_or_404(
+        DM_and_FU,
+        pk=pk
+    )
+
+    if request.method == 'POST':
+
+        hospital_number = record.hospital_number
+
+        record.delete()
+
+        messages.success(
+            request,
+            f'DM and Foot Ulcer record for Hospital Number '
+            f'{hospital_number} deleted successfully!'
+        )
+
+        return redirect('system:dm_fu_list')
+
+    return render(
+        request,
+        'system/dm_fu_confirm_delete.html',
+        {
+            'record': record,
+        }
+    )
+
+
+# ==========================================================
+# EXPORT DM AND FOOT ULCER RECORDS TO EXCEL
+# ==========================================================
+
+def export_dm_fu_excel(request):
+
+    records = DM_and_FU.objects.all().order_by(
+        '-created_at'
+    )
+
+    wb = openpyxl.Workbook()
+
+    ws = wb.active
+    ws.title = "DM and Foot Ulcer"
+
+    headers = [
+        'ID',
+        'Hospital Number',
+        'Date Reported / First Seen for Diabetes',
+        'Date Reported / First Seen for Foot Ulcer',
+        'Created At',
+        'Updated At',
+    ]
+
+    # Header styling
+    header_font = Font(
+        bold=True,
+        color='FFFFFF'
+    )
+
+    header_fill = PatternFill(
+        start_color='4F46E5',
+        end_color='4F46E5',
+        fill_type='solid'
+    )
+
+    header_alignment = Alignment(
+        horizontal='center',
+        vertical='center',
+        wrap_text=True
+    )
+
+    for col, header in enumerate(headers, 1):
+
+        cell = ws.cell(
+            row=1,
+            column=col,
+            value=header
+        )
+
+        cell.font = header_font
+        cell.fill = header_fill
+        cell.alignment = header_alignment
+
+    # Populate records
+    for row_idx, record in enumerate(records, 2):
+
+        row_data = [
+            record.pk,
+            record.hospital_number,
+
+            record.date_reported_diabetes.strftime(
+                '%Y-%m-%d'
+            ),
+
+            (
+                record.date_reported_foot_ulcer.strftime(
+                    '%Y-%m-%d'
+                )
+                if record.date_reported_foot_ulcer
+                else 'Not recorded'
+            ),
+
+            record.created_at.strftime(
+                '%Y-%m-%d %H:%M:%S'
+            ),
+
+            record.updated_at.strftime(
+                '%Y-%m-%d %H:%M:%S'
+            ),
+        ]
+
+        for col, value in enumerate(row_data, 1):
+
+            cell = ws.cell(
+                row=row_idx,
+                column=col,
+                value=value
+            )
+
+            cell.alignment = Alignment(
+                horizontal='left',
+                vertical='center'
+            )
+
+    # Adjust column widths
+    for col in range(1, len(headers) + 1):
+
+        column_letter = get_column_letter(col)
+
+        max_length = 0
+
+        for row in range(1, ws.max_row + 1):
+
+            value = ws.cell(
+                row=row,
+                column=col
+            ).value
+
+            if value:
+                max_length = max(
+                    max_length,
+                    len(str(value))
+                )
+
+        ws.column_dimensions[column_letter].width = min(
+            max_length + 3,
+            50
+        )
+
+    # Workbook formatting
+    ws.freeze_panes = 'A2'
+    ws.auto_filter.ref = ws.dimensions
+    ws.row_dimensions[1].height = 35
+
+    # HTTP response
+    response = HttpResponse(
+        content_type=(
+            'application/vnd.openxmlformats-officedocument.'
+            'spreadsheetml.sheet'
+        )
+    )
+
+    filename = (
+        f'dm_foot_ulcer_records_'
+        f'{datetime.now().strftime("%Y%m%d")}.xlsx'
+    )
+
+    response['Content-Disposition'] = (
+        f'attachment; filename="{filename}"'
+    )
+
+    wb.save(response)
+
     return response

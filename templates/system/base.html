@@ -461,6 +461,17 @@
                     <i class="fas fa-plus-circle"></i> New Record
                 </a>
             </li>
+            <li>
+                <a href="{% url 'system:monthly_list' %}" class="{% if request.resolver_match.url_name == 'monthly_list' %}active{% endif %}">
+                    <i class="fas fa-calendar-alt"></i> Monthly Data
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'system:dm_fu_list' %}"
+                class="{% if 'dm_fu' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-notes-medical"></i> DM & Foot Ulcer
+                </a>
+            </li>
         </ul>
     </nav>
     

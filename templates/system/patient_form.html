@@ -212,6 +212,15 @@
                         <div class="text-danger small">{{ form.date_arrived_hospital.errors }}</div>
                     {% endif %}
                 </div>
+
+                <div class="col-md-3 mb-3">
+                    <label for="{{ form.lag_days.id_for_label }}" class="form-label fw-bold">Lag days</label>
+                    {{ form.lag_days }}
+                    {% if form.lag_days.errors %}
+                        <div class="text-danger small">{{ form.lag_days.errors }}</div>
+                    {% endif %}
+                </div>
+
                 <div class="col-md-3 mb-3">
                     <label for="{{ form.date_tested_for_malaria.id_for_label }}" class="form-label fw-bold">Date tested for malaria</label>
                     {{ form.date_tested_for_malaria }}
@@ -226,6 +235,7 @@
                         <div class="text-danger small">{{ form.date_discharged.errors }}</div>
                     {% endif %}
                 </div>
+                
             </div>
         </div>
         

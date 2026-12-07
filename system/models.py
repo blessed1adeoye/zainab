@@ -229,3 +229,83 @@ class Patient(models.Model):
         if self.date_of_onset and self.date_arrived_hospital:
             return (self.date_arrived_hospital - self.date_of_onset).days
         return None
+
+
+
+#################################################################
+
+class MonthlyData(models.Model):
+    MONTH_CHOICES = [
+        (1, 'January'), (2, 'February'), (3, 'March'), (4, 'April'),
+        (5, 'May'), (6, 'June'), (7, 'July'), (8, 'August'),
+        (9, 'September'), (10, 'October'), (11, 'November'), (12, 'December'),
+    ]
+    year = models.IntegerField(
+        validators=[MinValueValidator(2000), MaxValueValidator(2100)],
+        verbose_name="Year"
+    )
+    month = models.IntegerField(
+        choices=MONTH_CHOICES,
+        verbose_name="Month"
+    )
+    total = models.IntegerField(
+        default=0,
+        validators=[MinValueValidator(0)],
+        verbose_name="Total"
+    )
+    cs = models.IntegerField(
+        default=0,
+        validators=[MinValueValidator(0)],
+        verbose_name="CS"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-year', '-month']
+        unique_together = ('year', 'month')
+        verbose_name = "Monthly Data"
+        verbose_name_plural = "Monthly Data"
+
+    def __str__(self):
+        return f"{self.get_month_display()} {self.year} — Total: {self.total}, CS: {self.cs}"
+
+
+
+
+
+# ==========================================================
+# DIABETES MELLITUS AND FOOT ULCER
+# ==========================================================
+
+class DM_and_FU(models.Model):
+
+    hospital_number = models.CharField(
+        max_length=50,
+        db_index=True,
+        verbose_name="Hospital Number"
+    )
+
+    date_reported_diabetes = models.DateField(
+        verbose_name="Date Reported / First Seen for Diabetes"
+    )
+
+    date_reported_foot_ulcer = models.DateField(
+        null=True,
+        blank=True,
+        verbose_name="Date Reported / First Seen for Foot Ulcer"
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = "DM and Foot Ulcer Record"
+        verbose_name_plural = "DM and Foot Ulcer Records"
+
+    def __str__(self):
+        return (
+            f"{self.hospital_number} - "
+            f"DM Record #{self.pk}"
+        )

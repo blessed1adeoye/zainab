@@ -1,0 +1,112 @@
+{% extends 'system/base.html' %}
+
+{% block page_title %}Monthly Data{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h5 class="mb-1 fw-bold">Monthly Data Records</h5>
+        <small class="text-muted">Yearly / monthly totals and CS counts</small>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'system:monthly_export_excel' %}" class="btn btn-success">
+            <i class="fas fa-file-excel me-2"></i>Export to Excel
+        </a>
+        <a href="{% url 'system:monthly_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus-circle me-2"></i>New Record
+        </a>
+    </div>
+</div>
+
+<div class="table-container">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Year</th>
+                    <th>Month</th>
+                    <th>Total</th>
+                    <th>CS</th>
+                    <th>Updated</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in page_obj %}
+                <tr>
+                    <td>{{ record.id }}</td>
+                    <td><span class="fw-semibold">{{ record.year }}</span></td>
+                    <td>{{ record.get_month_display }}</td>
+                    <td>
+                        <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-2">
+                            {{ record.total }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge bg-warning-subtle text-warning-emphasis px-3 py-2">
+                            {{ record.cs }}
+                        </span>
+                    </td>
+                    <td><small class="text-muted">{{ record.updated_at|date:"Y-m-d H:i" }}</small></td>
+                    <td class="text-end">
+                        <a href="{% url 'system:monthly_detail' record.pk %}"
+                           class="btn btn-sm btn-outline-primary" title="View">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        <a href="{% url 'system:monthly_update' record.pk %}"
+                           class="btn btn-sm btn-outline-secondary" title="Edit">
+                            <i class="fas fa-pen"></i>
+                        </a>
+                        <a href="{% url 'system:monthly_delete' record.pk %}"
+                           class="btn btn-sm btn-outline-danger" title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-5">
+                        <i class="fas fa-inbox fa-2x d-block mb-3"></i>
+                        No monthly data records yet.
+                        <a href="{% url 'system:monthly_create' %}">Create the first one</a>.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center mb-0">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">&laquo;</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+                {% if num == page_obj.number %}
+                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                {% elif num > page_obj.number|add:-3 and num < page_obj.number|add:3 %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">&raquo;</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

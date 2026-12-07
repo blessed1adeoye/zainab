@@ -1,5 +1,6 @@
 from django import forms
-from .models import Patient
+from .models import Patient, MonthlyData
+from .models import DM_and_FU
 
 class PatientForm(forms.ModelForm):
     class Meta:
@@ -75,3 +76,68 @@ class PatientForm(forms.ModelForm):
                 )
         
         return cleaned_data
+
+
+#================================================
+
+class MonthlyDataForm(forms.ModelForm):
+    class Meta:
+        model = MonthlyData
+        fields = ['year', 'month', 'total', 'cs']
+        widgets = {
+            'year': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'e.g. 2026'}),
+            'month': forms.Select(attrs={'class': 'form-select'}),
+            'total': forms.NumberInput(attrs={'class': 'form-control'}),
+            'cs': forms.NumberInput(attrs={'class': 'form-control'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.required = True
+
+
+
+
+# ==========================================================
+# DM AND FOOT ULCER FORM
+# ==========================================================
+
+class DMAndFUForm(forms.ModelForm):
+
+    class Meta:
+        model = DM_and_FU
+
+        fields = [
+            'hospital_number',
+            'date_reported_diabetes',
+            'date_reported_foot_ulcer',
+        ]
+
+        widgets = {
+            'hospital_number': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter Hospital Number',
+                'autocomplete': 'off',
+            }),
+
+            'date_reported_diabetes': forms.DateInput(attrs={
+                'class': 'form-control',
+                'type': 'date',
+            }),
+
+            'date_reported_foot_ulcer': forms.DateInput(attrs={
+                'class': 'form-control',
+                'type': 'date',
+            }),
+        }
+
+    def clean_hospital_number(self):
+        hospital_number = self.cleaned_data['hospital_number'].strip()
+
+        if not hospital_number:
+            raise forms.ValidationError(
+                "Hospital Number is required."
+            )
+
+        return hospital_number

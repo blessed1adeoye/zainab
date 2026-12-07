@@ -1,0 +1,74 @@
+{% extends 'system/base.html' %}
+
+{% block page_title %}{{ action }} Monthly Data{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h5 class="mb-1 fw-bold">{{ action }} Monthly Data</h5>
+        <small class="text-muted">Enter yearly / monthly totals</small>
+    </div>
+    <a href="{% url 'system:monthly_list' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to list
+    </a>
+</div>
+
+<div class="form-container">
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {% for error in form.non_field_errors %}
+                    <div><i class="fas fa-exclamation-circle me-2"></i>{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="form-section">
+            <h4><i class="fas fa-calendar-alt"></i>Period &amp; Figures</h4>
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Year</label>
+                    {{ form.year }}
+                    {% if form.year.errors %}
+                        <div class="text-danger small mt-1">{{ form.year.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Month</label>
+                    {{ form.month }}
+                    {% if form.month.errors %}
+                        <div class="text-danger small mt-1">{{ form.month.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Total</label>
+                    {{ form.total }}
+                    {% if form.total.errors %}
+                        <div class="text-danger small mt-1">{{ form.total.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">CS</label>
+                    {{ form.cs }}
+                    {% if form.cs.errors %}
+                        <div class="text-danger small mt-1">{{ form.cs.errors.0 }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            <small class="text-muted d-block mt-2">
+                <i class="fas fa-info-circle me-1"></i>
+                Each year/month combination can only have one record.
+            </small>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a href="{% url 'system:monthly_list' %}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save me-2"></i>{{ action }} Record
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

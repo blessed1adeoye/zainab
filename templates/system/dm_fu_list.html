@@ -1,0 +1,368 @@
+
+{% extends 'system/base.html' %}
+
+{% block title %}DM & Foot Ulcer Records{% endblock %}
+
+{% block page_title %}
+DM & Foot Ulcer Records
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+
+        <div>
+            <h4 class="fw-bold mb-1">
+                <i class="fas fa-notes-medical text-primary me-2"></i>
+                Diabetes Mellitus & Foot Ulcer
+            </h4>
+
+            <p class="text-muted mb-0">
+                Manage diabetes and foot ulcer records.
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+
+            <a href="{% url 'system:dm_fu_export_excel' %}"
+               class="btn btn-success">
+
+                <i class="fas fa-file-excel me-2"></i>
+                Export Excel
+
+            </a>
+
+            <a href="{% url 'system:dm_fu_create' %}"
+               class="btn btn-primary">
+
+                <i class="fas fa-plus-circle me-2"></i>
+                Add New Record
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- Statistics -->
+    <div class="row mb-4">
+
+        <div class="col-md-4">
+
+            <div class="stat-card">
+
+                <div class="stat-icon"
+                     style="background:#e0e7ff;color:#4f46e5;">
+
+                    <i class="fas fa-clipboard-list"></i>
+
+                </div>
+
+                <div class="stat-number">
+                    {{ total_records }}
+                </div>
+
+                <div class="stat-label">
+                    Total DM & Foot Ulcer Records
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Search -->
+    <div class="table-container mb-4">
+
+        <form method="GET"
+              action="{% url 'system:dm_fu_list' %}">
+
+            <div class="row g-2 align-items-center">
+
+                <div class="col-md-8">
+
+                    <div class="input-group">
+
+                        <span class="input-group-text bg-light">
+                            <i class="fas fa-search"></i>
+                        </span>
+
+                        <input
+                            type="text"
+                            name="q"
+                            class="form-control"
+                            placeholder="Search by Hospital Number..."
+                            value="{{ query }}"
+                        >
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4 d-flex gap-2">
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        Search
+
+                    </button>
+
+                    <a href="{% url 'system:dm_fu_list' %}"
+                       class="btn btn-outline-secondary">
+
+                        Reset
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- Records Table -->
+    <div class="table-container">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+
+            <h5 class="fw-bold mb-0">
+                <i class="fas fa-table text-primary me-2"></i>
+                Records
+            </h5>
+
+            <span class="badge bg-primary">
+                {{ total_records }} Records
+            </span>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+
+                    <tr>
+                        <th>#</th>
+                        <th>Hospital Number</th>
+                        <th>Diabetes First Seen</th>
+                        <th>Foot Ulcer First Seen</th>
+                        <th>Date Created</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for record in page_obj %}
+
+                    <tr>
+
+                        <td>
+                            <span class="text-muted">
+                                {{ record.pk }}
+                            </span>
+                        </td>
+
+                        <td>
+
+                            <span class="fw-semibold">
+                                {{ record.hospital_number }}
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <span class="badge bg-primary bg-opacity-10 text-primary p-2">
+                                {{ record.date_reported_diabetes|date:"d M Y" }}
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            {% if record.date_reported_foot_ulcer %}
+
+                                <span class="badge bg-warning bg-opacity-10 text-dark p-2">
+                                    {{ record.date_reported_foot_ulcer|date:"d M Y" }}
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-secondary">
+                                    Not recorded
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ record.created_at|date:"d M Y" }}
+                        </td>
+
+                        <td class="text-center">
+
+                            <div class="btn-group" role="group">
+
+                                <a href="{% url 'system:dm_fu_detail' record.pk %}"
+                                   class="btn btn-sm btn-outline-primary"
+                                   title="View">
+
+                                    <i class="fas fa-eye"></i>
+
+                                </a>
+
+                                <a href="{% url 'system:dm_fu_update' record.pk %}"
+                                   class="btn btn-sm btn-outline-warning"
+                                   title="Edit">
+
+                                    <i class="fas fa-edit"></i>
+
+                                </a>
+
+                                <a href="{% url 'system:dm_fu_delete' record.pk %}"
+                                   class="btn btn-sm btn-outline-danger"
+                                   title="Delete">
+
+                                    <i class="fas fa-trash"></i>
+
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="6" class="text-center py-5">
+
+                            <i class="fas fa-folder-open fa-3x text-muted mb-3"></i>
+
+                            <h5 class="text-muted">
+                                No records found
+                            </h5>
+
+                            <p class="text-muted">
+                                No DM and Foot Ulcer records are currently available.
+                            </p>
+
+                            <a href="{% url 'system:dm_fu_create' %}"
+                               class="btn btn-primary btn-sm">
+
+                                <i class="fas fa-plus me-1"></i>
+                                Add First Record
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+
+        <nav class="mt-4">
+
+            <ul class="pagination justify-content-center flex-wrap">
+
+                {% if page_obj.has_previous %}
+
+                <li class="page-item">
+
+                    <a class="page-link"
+                       href="?page=1{% if query %}&q={{ query|urlencode }}{% endif %}">
+
+                        First
+
+                    </a>
+
+                </li>
+
+                <li class="page-item">
+
+                    <a class="page-link"
+                       href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}">
+
+                        Previous
+
+                    </a>
+
+                </li>
+
+                {% endif %}
+
+
+                <li class="page-item active">
+
+                    <span class="page-link">
+
+                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+
+                    </span>
+
+                </li>
+
+
+                {% if page_obj.has_next %}
+
+                <li class="page-item">
+
+                    <a class="page-link"
+                       href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}">
+
+                        Next
+
+                    </a>
+
+                </li>
+
+                <li class="page-item">
+
+                    <a class="page-link"
+                       href="?page={{ page_obj.paginator.num_pages }}{% if query %}&q={{ query|urlencode }}{% endif %}">
+
+                        Last
+
+                    </a>
+
+                </li>
+
+                {% endif %}
+
+            </ul>
+
+        </nav>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}
